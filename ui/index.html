@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GhostShield PQC — Quantum-Ready Privacy</title>
+  <link rel="icon" type="image/png" href="./assets/logo.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-container">
+    <!-- Minimal Consumer Header -->
+    <header class="top-header">
+      <div class="brand-row">
+        <img src="./assets/logo.png" alt="GhostShield PQC logo" class="brand-icon" />
+        <div>
+          <span class="brand-name">GhostShield <span class="violet">PQC</span></span>
+          <span class="brand-tag">Quantum-Ready Privacy</span>
+        </div>
+      </div>
+
+      <button type="button" id="btnOpenAdvanced" class="btn-outline" aria-controls="advancedDrawer" aria-expanded="false">
+        Advanced &amp; Server Setup
+      </button>
+    </header>
+
+    <!-- Offline Fallback Notice (only shown if Oracle exit server goes offline) -->
+    <div id="fallbackBanner" class="notice-banner" hidden>
+      <div>
+        <strong>Your exit server went offline</strong>
+        <p>Tracker &amp; Ad Shield stayed on automatically so you remain protected. Re-link a server whenever you're ready.</p>
+      </div>
+      <button type="button" id="btnQuickRelink" class="btn btn-primary">Re-Link Server</button>
+    </div>
+
+    <!-- Hero Status & Big Power Button -->
+    <section class="hero-card" aria-live="polite">
+      <button
+        type="button"
+        id="powerButton"
+        class="power-btn is-protected"
+        aria-pressed="true"
+        aria-label="Toggle GhostShield protection"
+      >
+        <span class="power-ring" aria-hidden="true"></span>
+        <svg class="power-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2v8" />
+          <path d="M18.36 6.64a9 9 0 1 1-12.73 0" />
+        </svg>
+        <span class="power-label" id="powerBtnLabel">Protected</span>
+      </button>
+
+      <h1 class="hero-title" id="heroHeadline">Your connection is shielded</h1>
+      <p class="hero-subtitle" id="heroSubtitle">
+        Trackers and ads are blocked on this device. Paste a server pairing code below to add a Quantum-Safe Tunnel.
+      </p>
+
+      <div class="hero-metrics">
+        <div class="metric-pill">
+          <strong id="metricBlocked">0</strong>
+          <span>Trackers blocked today</span>
+        </div>
+        <div class="metric-pill">
+          <strong id="metricDns">Ready</strong>
+          <span>Encrypted DNS</span>
+        </div>
+        <div class="metric-pill">
+          <strong id="metricBypass">0</strong>
+          <span>Bypassed sites &amp; apps</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Three Simple Consumer Controls -->
+    <main class="controls-stack">
+      <!-- 1. Tracker & Ad Shield -->
+      <section class="control-card" aria-labelledby="shieldCardTitle">
+        <div class="control-header">
+          <div class="control-info">
+            <h2 id="shieldCardTitle">Tracker &amp; Ad Shield</h2>
+            <p id="shieldCardSummary">
+              Blocks hidden trackers, ad networks, and app telemetry right on this device.
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            id="switchShield"
+            class="switch is-on"
+            aria-checked="true"
+            aria-label="Toggle Tracker and Ad Shield"
+          >
+            <span class="switch-thumb"></span>
+          </button>
+        </div>
+
+        <div class="control-foot">
+          <span class="status-chip" id="shieldCountChip">30 built-in filters active · 0 blocked today</span>
+          <button type="button" id="btnCheckDns" class="link-btn">Check Encrypted DNS</button>
+        </div>
+      </section>
+
+      <!-- 2. Quantum-Safe Tunnel -->
+      <section class="control-card" aria-labelledby="tunnelCardTitle">
+        <div class="control-header">
+          <div class="control-info">
+            <h2 id="tunnelCardTitle">Quantum-Safe Tunnel</h2>
+            <p id="tunnelCardSummary">
+              Encrypts your internet traffic through your private WireGuard exit server with quantum-safe keys.
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            id="switchTunnel"
+            class="switch is-on"
+            aria-checked="true"
+            aria-label="Toggle Quantum-Safe Tunnel"
+          >
+            <span class="switch-thumb"></span>
+          </button>
+        </div>
+
+        <form id="quickPairForm" class="pair-row">
+          <input
+            type="text"
+            id="quickPairInput"
+            placeholder="Paste pairing code (pqvpn://...)"
+            autocomplete="off"
+            aria-label="Paste pairing code"
+          />
+          <button type="submit" class="btn btn-primary">Pair Server</button>
+        </form>
+
+        <div class="control-foot">
+          <span class="status-chip" id="tunnelStateChip">No exit server paired yet</span>
+          <div class="foot-actions">
+            <button type="button" id="btnApplySystemTunnel" class="btn btn-secondary btn-sm">Turn On System Tunnel</button>
+            <button type="button" id="btnDisconnectSystemTunnel" class="btn btn-ghost btn-sm" hidden>Disconnect</button>
+            <button type="button" id="btnHostOwnNode" class="link-btn">Host your own free server &rarr;</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Bypass Apps & Websites (Split Tunnel) -->
+      <section class="control-card" aria-labelledby="bypassCardTitle">
+        <div class="control-header">
+          <div class="control-info">
+            <h2 id="bypassCardTitle">Bypass Apps &amp; Websites</h2>
+            <p>
+              Let specific websites or apps (like online banking, local devices, or games) connect directly without the tunnel.
+            </p>
+          </div>
+        </div>
+
+        <form id="bypassForm" class="bypass-row">
+          <input
+            type="text"
+            id="bypassInput"
+            placeholder="Search or add a website or app (e.g. bank.example.com or steam)"
+            autocomplete="off"
+            aria-label="Website or app name to bypass"
+          />
+          <select id="bypassTypeSelect" aria-label="Bypass type">
+            <option value="bypass_domains">Website</option>
+            <option value="bypass_apps">App</option>
+          </select>
+          <button type="submit" class="btn btn-secondary">Add</button>
+        </form>
+
+        <div class="bypass-groups">
+          <div>
+            <span class="mini-label">Websites</span>
+            <div class="pill-list" id="bypassWebsiteList"></div>
+          </div>
+          <div>
+            <span class="mini-label">Apps</span>
+            <div class="pill-list" id="bypassAppList"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="simple-footer">
+      <span id="systemToolsFoot">Checking installed privacy tools...</span>
+      <span>100% Free &amp; Open Source &middot; <span id="appVersionFoot">v0.1.0</span></span>
+    </footer>
+  </div>
+
+  <!-- Collapsed "Advanced & Server Setup" Drawer (Hidden Until Explicitly Opened) -->
+  <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
+  <aside id="advancedDrawer" class="advanced-drawer" aria-label="Advanced and Server Setup" aria-hidden="true" hidden>
+    <div class="drawer-header">
+      <div>
+        <h2>Advanced &amp; Server Setup</h2>
+        <p>Self-host a free exit server, inspect system tools, or view WireGuard &amp; quantum crypto details.</p>
+      </div>
+      <button type="button" id="btnCloseAdvanced" class="icon-close" aria-label="Close Advanced panel">&times;</button>
+    </div>
+
+    <div class="drawer-tabs" role="tablist">
+      <button type="button" role="tab" class="drawer-tab is-active" data-tab="server" aria-selected="true">Host Your Own Exit Node</button>
+      <button type="button" role="tab" class="drawer-tab" data-tab="dns" aria-selected="false">DNS &amp; Rule Check</button>
+      <button type="button" role="tab" class="drawer-tab" data-tab="crypto" aria-selected="false">WireGuard &amp; Quantum Details</button>
+    </div>
+
+    <div class="drawer-body">
+      <!-- Tab 1: Oracle Cloud Easy Connect -->
+      <section id="tab-server" class="drawer-panel">
+        <div class="drawer-block">
+          <h3>Oracle Cloud Always Free Setup</h3>
+          <p class="muted">
+            Create your own free personal exit server (10 TB/month, ₹0/mo). Follow the 4 steps below in Oracle Cloud Console and paste the startup script into your Ubuntu VM.
+          </p>
+
+          <form id="oracleForm" class="adv-grid">
+            <label>
+              <span>Home Region</span>
+              <select id="oracleRegion"></select>
+            </label>
+            <label>
+              <span>Always Free VM Shape</span>
+              <select id="oracleShape"></select>
+            </label>
+            <label>
+              <span>UDP Port</span>
+              <input type="number" id="oraclePort" value="51820" min="1" max="65535" step="1" />
+            </label>
+            <div class="align-end">
+              <button type="submit" id="btnGenOracle" class="btn btn-primary">Generate Script</button>
+            </div>
+          </form>
+
+          <ol id="oracleSteps" class="steps-list"></ol>
+          <div id="oracleCapacityTip" class="tip-box"></div>
+          <div id="oracleGuardrailNote" class="guardrail-box"></div>
+
+          <div class="btn-row">
+            <button type="button" id="btnCopyCloudInit" class="btn btn-secondary btn-sm">Copy Setup Script</button>
+            <button type="button" id="btnDownloadCloudInit" class="btn btn-ghost btn-sm">Download YAML</button>
+            <button type="button" id="btnSimulateOffline" class="btn btn-ghost btn-sm">Test Exit Offline Fallback</button>
+          </div>
+          <pre id="cloudInitCode" class="code-box">Generating setup script...</pre>
+        </div>
+      </section>
+
+      <!-- Tab 2: Encrypted DNS & Rule Tester -->
+      <section id="tab-dns" class="drawer-panel" hidden>
+        <div class="drawer-block">
+          <h3>Encrypted DNS Provider (DoH)</h3>
+          <div class="pair-row">
+            <select id="dohProviderSelect" aria-label="Encrypted DNS Provider"></select>
+            <button type="button" id="btnApplyDoh" class="btn btn-secondary btn-sm">Save</button>
+            <button type="button" id="btnProbeDohAdv" class="btn btn-ghost btn-sm">Test Now</button>
+          </div>
+          <div id="dohResultBox" class="note-box">Ready to test encrypted DNS.</div>
+        </div>
+
+        <div class="drawer-block">
+          <h3>Check How a Website or App Is Handled</h3>
+          <form id="routeCheckForm" class="pair-row">
+            <input type="text" id="routeCheckDomain" placeholder="e.g. doubleclick.net, chase.com, github.com" required />
+            <input type="text" id="routeCheckApp" placeholder="App (optional)" />
+            <button type="submit" class="btn btn-primary btn-sm">Check</button>
+          </form>
+          <div id="routeCheckResult" class="note-box">Enter any website or app above to see whether it is blocked, bypassed, or protected.</div>
+        </div>
+
+        <div class="drawer-block">
+          <h3>Custom Shield Block / Allow List</h3>
+          <form id="customShieldForm" class="pair-row">
+            <select id="customShieldList" aria-label="Custom Shield List">
+              <option value="custom_block_domains">Always Block Website</option>
+              <option value="allow_domains">Always Allow Website</option>
+            </select>
+            <input type="text" id="customShieldInput" placeholder="e.g. tracker.example.com" required />
+            <button type="submit" class="btn btn-secondary btn-sm">Add</button>
+          </form>
+          <div class="bypass-groups">
+            <div>
+              <span class="mini-label">Always Blocked</span>
+              <div class="pill-list" id="customBlockedList"></div>
+            </div>
+            <div>
+              <span class="mini-label">Always Allowed</span>
+              <div class="pill-list" id="customAllowedList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 3: WireGuard, System Tools & Quantum Details -->
+      <section id="tab-crypto" class="drawer-panel" hidden>
+        <div class="drawer-block">
+          <h3>System Tools &amp; Platform Integration</h3>
+          <div id="firewallSummaryNote" class="note-box">Checking system privacy tools...</div>
+          <div id="toolsGrid" class="kv-grid"></div>
+          <div class="btn-row" style="margin-top: 10px;">
+            <button type="button" id="btnEnableNftShield" class="btn btn-secondary btn-sm">Apply System DNS Firewall (nftables)</button>
+            <button type="button" id="btnRemoveNftShield" class="btn btn-ghost btn-sm">Remove System Firewall</button>
+            <button type="button" id="btnRefreshTools" class="btn btn-ghost btn-sm">Refresh Tool Status</button>
+          </div>
+        </div>
+
+        <div class="drawer-block">
+          <h3>Post-Quantum Cryptography (NIST FIPS 203 &amp; FIPS 204)</h3>
+          <div id="cryptoMetaGrid" class="kv-grid"></div>
+          <div class="btn-row" style="margin-top: 10px;">
+            <button type="button" id="btnRotateKey" class="btn btn-secondary btn-sm">Rotate Hybrid PSK</button>
+            <button type="button" id="btnGenTestPair" class="btn btn-ghost btn-sm">Generate Test Pairing Code</button>
+            <button type="button" id="btnCopyWgConf" class="btn btn-ghost btn-sm">Copy wg0.conf</button>
+            <button type="button" id="btnDownloadWgConf" class="btn btn-ghost btn-sm">Download wg0.conf</button>
+          </div>
+          <pre id="wgConfCode" class="code-box">Loading WireGuard configuration...</pre>
+        </div>
+      </section>
+    </div>
+  </aside>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="./app.js"></script>
+</body>
+</html>

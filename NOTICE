@@ -1,0 +1,28 @@
+GhostShield PQC — Open-Source Licensing & Upstream Attribution Notice
+=====================================================================
+
+Target License: Apache-2.0 / MPL-2.0
+Brand & Artwork: GhostShield PQC (Ghost Labs / Ghost Canvas) — ./assets/logo.png
+
+Upstream Open-Source Libraries & Architectural References Honored:
+1. celzero/rethink-app (https://github.com/celzero/rethink-app)
+   License: Apache License 2.0
+   Scope: On-device Shield Mode privacy firewall & Android VpnService reference architecture.
+
+2. celzero/firestack (https://github.com/celzero/firestack)
+   License: Mozilla Public License 2.0 (MPL-2.0)
+   Scope: Split-tunnel WireGuard networking engine reference architecture.
+
+3. RustCrypto Pure-Rust Post-Quantum & Symmetric Crates
+   - ml-kem (NIST FIPS 203 ML-KEM-768) — Apache-2.0 OR MIT
+   - ml-dsa (NIST FIPS 204 ML-DSA-65) — Apache-2.0 OR MIT
+   - hkdf & sha2 (HKDF-SHA256 WireGuard PSK derivation) — Apache-2.0 OR MIT
+
+4. Curve25519 Key Agreement
+   - x25519-dalek — BSD-3-Clause
+
+5. Desktop Shell & System Tools Invoked Externally
+   - Tauri v2 — Apache-2.0 OR MIT
+   - wireguard-tools (`wg`, `wg-quick`) — GPL-2.0 (invoked as external OS utilities)
+   - nftables (`nft`) — GPL-2.0 (invoked as external OS utility)
+   - systemd-resolved (`resolvectl`) & polkit (`pkexec`) — LGPL-2.1+

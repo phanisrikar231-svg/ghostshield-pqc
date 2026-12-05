@@ -1,0 +1,14 @@
+node_modules/
+.tauri-sysroot/
+src-tauri/.cargo/config.toml
+src-tauri/target/
+src-tauri/gen/
+*.deb
+*.rpm
+*.AppImage
+*.msi
+*.exe
+*.dmg
+*.app
+.DS_Store
+Thumbs.db

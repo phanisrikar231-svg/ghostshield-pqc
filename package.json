@@ -1,0 +1,14 @@
+{
+  "name": "ghostshield-pqc",
+  "version": "0.1.0",
+  "private": true,
+  "description": "GhostShield PQC — Quantum-Ready Privacy Firewall, Hybrid ML-KEM-768 / ML-DSA-65 WireGuard Tunnel & Oracle Cloud Easy Connect (Tauri v2 Desktop App)",
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.10.0"
+  }
+}
